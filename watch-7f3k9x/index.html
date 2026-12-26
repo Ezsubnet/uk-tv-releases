@@ -113,6 +113,27 @@ nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
 .torrent .stat b{display:block;font-size:18px}.torrent select{width:100%;min-height:48px;border-radius:12px}
 .torrent.dragover{outline:3px dashed #f5c518;outline-offset:-6px}
 @media(max-width:640px){.torrent .row{grid-template-columns:1fr}}
+.ep-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0}
+.ep-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin:10px 0}
+.ep-nav .btn{min-height:52px;white-space:normal}
+.ep-now{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;padding:6px;overflow-wrap:anywhere}
+.ep-auto{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 10px;border:1px solid var(--line);border-radius:12px}
+.ep-auto input{width:24px;height:24px;flex:0 0 auto}
+details.season{border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden;background:rgba(255,255,255,.02)}
+details.season>summary{min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;cursor:pointer;font-weight:800;font-size:18px}
+details.season>summary .meta{font-size:13px;font-weight:400;color:var(--mut,#9fb0c9)}
+.episode{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px;border-top:1px solid var(--line);align-items:stretch}
+.episode.playing{outline:2px solid #f5c518;outline-offset:-2px;background:rgba(245,197,24,.08)}
+.episode.watched .ep-play{opacity:.72}
+.ep-play{min-height:56px;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.ep-play .meta{display:block;font-size:13px;font-weight:400;opacity:.85;margin-top:3px}
+.ep-watch{min-width:104px;min-height:56px;white-space:normal}
+.ep-prog{grid-column:1/-1;height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.ep-prog i{display:block;height:100%;background:#f5c518}
+.ep-empty{padding:14px;color:var(--mut,#9fb0c9)}
+.torrent input[type=password]{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#0b0f1a;color:inherit;padding:0 14px;width:100%;box-sizing:border-box}
+.syncwarn{border:1px solid #f5c518;border-radius:12px;padding:10px 12px}
+@media(max-width:640px){.ep-nav{grid-template-columns:1fr 1fr}.ep-now{grid-column:1/-1;order:-1}.ep-watch{min-width:88px}}
 </style></head><body>
 <a class="skip" href="#browse">Skip to channels</a>
 <header class="site"><div class="wrap">
@@ -129,7 +150,7 @@ nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
 <button class="btn" id="pip" aria-label="Pop out player">⧉ Pop-out</button><button class="btn" id="full" aria-label="Fullscreen player">⛶ Full</button>
 <button class="btn" id="multi" aria-label="Multi-screen">▦ Multi</button>
 <label class="skip" for="sleep">Sleep timer</label><select id="sleep" aria-label="Sleep timer"><option value="0">Sleep: Off</option><option value="15">15m</option><option value="30">30m</option><option value="60">1h</option><option value="120">2h</option></select>
-<button class="btn" id="addpl">+ Playlist</button><button class="btn" id="share">Share</button><button class="btn" id="feedback">💬 Feedback</button><button class="btn" id="torrentbtn">🧲 Torrent</button><button class="btn" id="filebtn">📁 Files</button>
+<button class="btn" id="addpl">+ Playlist</button><button class="btn" id="share">Share</button><button class="btn" id="feedback">💬 Feedback</button><button class="btn" id="torrentbtn">🧲 Torrent</button><button class="btn" id="filebtn">📁 Files</button><button class="btn" id="syncbtn">🔐 Private sync</button>
 </div>
 <section class="hero" aria-label="Player"><div class="playerbox" id="players"><video id="v" controls playsinline aria-label="TV player"></video><iframe id="yt" title="YouTube live player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <div class="now" id="now" aria-live="polite">Pick a channel</div><div class="epg" id="epg"></div><div class="status" id="status" role="status" aria-live="polite">Loading channels…</div></section>
@@ -150,6 +171,23 @@ nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
 <button class="btn" id="exbbb">▶ Big Buck Bunny (CC film)</button>
 <button class="btn" id="torrentstop">⏹ Stop torrent</button>
 </div>
+<section id="torrentbrowser" aria-label="Torrent seasons and episodes" hidden>
+<h3>📺 Seasons &amp; episodes</h3>
+<p id="torrentcount" role="status" aria-live="polite"></p>
+<div class="ep-controls">
+<input id="torrentsearch" type="text" inputmode="search" placeholder="🔍 Search episodes / files" autocomplete="off" aria-label="Search torrent episodes">
+<select id="torrentfilter" aria-label="Filter torrent episodes"><option value="all">Show: All</option><option value="unwatched">Show: Unwatched</option><option value="watched">Show: Watched</option><option value="continue">Show: Continue watching</option></select>
+<select id="torrentsort" aria-label="Sort torrent episodes"><option value="episode">Sort: Season / episode</option><option value="unwatched">Sort: Unwatched first</option><option value="name">Sort: Name A–Z</option><option value="namedesc">Sort: Name Z–A</option><option value="size">Sort: Largest first</option><option value="sizesmall">Sort: Smallest first</option></select>
+</div>
+<div class="ep-nav">
+<button class="btn" id="torrentprev">⏮ Previous episode</button>
+<div class="ep-now" id="torrentnowep">No episode selected</div>
+<button class="btn" id="torrentnext">Next episode ⏭</button>
+<label class="ep-auto"><input id="torrentautonext" type="checkbox" checked> Auto-play next episode</label>
+<button class="btn" id="torrentclearmarks">Clear watched / resume for this torrent</button>
+</div>
+<div id="torrentseasons"></div>
+</section>
 <div id="torrentfiles"></div>
 <progress id="torrentprog" value="0" max="1" aria-label="Torrent progress"></progress>
 <div class="stats">
@@ -161,6 +199,21 @@ nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
 <div class="stat"><b id="tsize">0 MB</b>Size</div>
 </div>
 <div class="status" id="torrentstatus" role="status" aria-live="polite">No torrent loaded. Examples are Creative Commons films from WebTorrent's free-torrents list.</div>
+</section>
+<section class="torrent" id="syncpanel" aria-label="Private GitHub sync" hidden>
+<h2>🔐 Private sync — your GitHub, your data</h2>
+<p>Syncs <b>your saved magnets, saved file URLs/names, favourites, recent channels, and torrent watched/resume marks</b> between your devices through the private repo <b>Ezsubnet/uk-tv-updates</b>, file <b>magnets-private.json</b>. Push merges with what is already there first, so another device's items are not wiped. Pull merges back into this browser. Because merging is a union, deletions do not propagate.</p>
+<p class="syncwarn"><b>⚠ Token safety:</b> paste only your own token, and <b>never share it with anyone</b> — anyone with it can read/write that repo's contents. It is stored <b>only in this browser's localStorage</b> on this device, is sent <b>only to api.github.com</b> in the Authorization header (never in a URL, never inside the synced file), and you can clear it below. Do not save it on a shared device.</p>
+<p><b>Token needed:</b> GitHub → Settings → Developer settings → Fine-grained tokens → generate a token with <b>Repository access: only Ezsubnet/uk-tv-updates</b> and <b>Repository permissions → Contents: Read and write</b> (Metadata: Read is added automatically). Your existing <b>read-only</b> token can pull but <b>will not push</b> — pushing needs Contents read <b>and write</b> on that one repo only. Give it the shortest expiry you are happy with.</p>
+<div class="row"><input id="synctoken" type="password" placeholder="Paste your GitHub token (github_pat_…)" autocomplete="off" aria-label="GitHub token">
+<button class="btn" id="synctokensave">💾 Save token on this device</button></div>
+<div class="btns">
+<button class="btn" id="syncpush">⬆ Push my magnets / files / favourites</button>
+<button class="btn" id="syncpull">⬇ Pull back (merge)</button>
+<button class="btn" id="synctest">🔎 Test connection</button>
+<button class="btn" id="synctokenclear">🗑 Clear saved token</button>
+</div>
+<div class="status" id="syncstatus" role="status" aria-live="polite">No sync yet.</div>
 </section>
 <section class="torrent" id="filepanel" aria-label="Media files" hidden>
 <h2>📁 Media files — MP4 · AVI · MKV · WebM · MOV · FLV</h2>
@@ -263,7 +316,7 @@ const mainCats=['All','🕐 24/7','📻 Radio','🇨🇦 Canada','🇺🇸 USA',
 function buildChips(){document.querySelectorAll('nav.tabs button').forEach(b=>{b.setAttribute('aria-current',b.dataset.cat===cat?'page':'false');b.onclick=()=>selectCat(b.dataset.cat)});chips.innerHTML='';const groups=[...new Set(CH.map(c=>c.g))].sort();
  [...mainCats,...groups].forEach(c=>{const b=document.createElement('button');b.className='chip'+(c===cat?' on':'');b.textContent=c;
  b.onclick=()=>selectCat(c);chips.appendChild(b)})}
-async function selectCat(c){cat=c;shown=120;buildChips();$('torrentpanel').hidden=(c!=='🧲 Torrent');$('filepanel').hidden=(c!=='📁 Files');if(c==='📁 Files')renderSavedFiles();
+async function selectCat(c){cat=c;shown=120;buildChips();$('torrentpanel').hidden=(c!=='🧲 Torrent');$('filepanel').hidden=(c!=='📁 Files');const sp=$('syncpanel');if(sp)sp.hidden=true;if(c==='📁 Files')renderSavedFiles();
  const cc={'🇨🇦 Canada':'ca','🇺🇸 USA':'us','🇦🇺 Australia':'au','🇮🇪 Ireland':'ie'}[c];
  if(cc&&!extra[c]){status.textContent='Loading '+c+'…';try{extra[c]=await loadM3U('https://iptv-org.github.io/iptv/countries/'+cc+'.m3u',c)}catch(e){extra[c]=[];status.textContent='Country load failed (network/CORS)'}}
  if(c==='📻 Radio'&&extra[c].length<=RUST.length){loadRadioBrowser()}
@@ -373,6 +426,7 @@ const EXAMPLES={
 };
 extra['🧲 Torrent']=[EXAMPLES.sintel,EXAMPLES.bbb];
 let wtClient=null,wtTorrent=null,wtTimer=null,wtLoading=null;
+let wtEntries=[],wtCurrent=null,wtHash='',wtOpenSeasons=new Set(),wtLastSave=0,wtPendingResume=0,wtResumeHandler=null;
 const tstat=t=>{$('torrentstatus').textContent=t;status.textContent=t};
 function fmtB(b){if(!isFinite(b))return'—';const u=['B','KB','MB','GB'];let i=0;while(b>=1024&&i<3){b/=1024;i++}return b.toFixed(b>=100?0:1)+' '+u[i]}
 function fmtETA(ms){if(!isFinite(ms)||ms<=0)return'—';const s=Math.round(ms/1000);if(s<60)return s+'s';if(s<3600)return Math.floor(s/60)+'m '+(s%60)+'s';return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'}
@@ -383,7 +437,10 @@ function loadWebTorrent(){if(window.WebTorrent)return Promise.resolve();
   sc.onload=()=>window.WebTorrent?res():rej(new Error('WebTorrent failed to load'));
   sc.onerror=()=>rej(new Error('WebTorrent CDN blocked/unreachable'));document.head.appendChild(sc)});
  return wtLoading}
-function stopTorrent(quiet){clearInterval(wtTimer);wtTimer=null;
+function stopTorrent(quiet){saveCurrentResume(true);clearInterval(wtTimer);wtTimer=null;
+ wtEntries=[];wtCurrent=null;wtHash='';wtPendingResume=0;wtOpenSeasons=new Set();
+ const tb=$('torrentbrowser');if(tb)tb.hidden=true;const ts=$('torrentseasons');if(ts)ts.innerHTML='';
+ const tf=$('torrentfiles');if(tf)tf.innerHTML='';
  if(wtTorrent){try{wtTorrent.destroy()}catch(e){}wtTorrent=null}
  if(wtClient){try{wtClient.destroy()}catch(e){}wtClient=null}
  $('torrentprog').value=0;$('tpeers').textContent='0';$('tpct').textContent='0%';
@@ -395,21 +452,133 @@ function torrentStats(){if(!wtTorrent)return;const t=wtTorrent;
  $('tdown').textContent=fmtB(t.downloadSpeed||0)+'/s';$('tup').textContent=fmtB(t.uploadSpeed||0)+'/s';
  $('teta').textContent=t.done?'Done':fmtETA(t.timeRemaining);$('tsize').textContent=fmtB(t.length||0);
  if(!t.done&&t.numPeers===0)tstat('Searching for WebRTC peers / web seeds… (normal torrents with only TCP/UDP peers cannot connect in a browser)')}
-function playTorrentFile(file){if(!file)return;
+// ----- Seasons / episodes browser (generic, user-supplied torrents only) -----
+const LS_WATCHED='uktv_torrent_watched',LS_RESUME='uktv_torrent_resume';
+function loadMap(k){try{const x=JSON.parse(localStorage.getItem(k)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return{}}}
+function saveMap(k,m){const keys=Object.keys(m);if(keys.length>3000){keys.sort((a,b)=>((m[a]&&m[a].t)||0)-((m[b]&&m[b].t)||0));keys.slice(0,keys.length-3000).forEach(x=>delete m[x])}
+ try{localStorage.setItem(k,JSON.stringify(m))}catch(e){}}
+const entryKey=e=>(wtHash||(wtTorrent&&wtTorrent.name)||'torrent')+'|'+String(e.path||e.name).toLowerCase();
+const isWatched=e=>!!loadMap(LS_WATCHED)[entryKey(e)];
+const resumeOf=e=>loadMap(LS_RESUME)[entryKey(e)]||null;
+function fmtClock(sec){sec=Math.max(0,Math.floor(sec||0));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;
+ return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function cleanEpTitle(t){let x=String(t||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[._]+/g,' ').replace(/\s+/g,' ').trim();
+ x=x.replace(/\b(480p|576p|720p|1080p|2160p|4k|web[ -]?dl|webrip|bluray|blu[ -]?ray|hdtv|dvdrip|x264|x265|h[ .]?264|h[ .]?265|hevc|aac|ac3|dts|proper|repack|internal|amzn|nf|dsnp)\b.*$/i,'').trim();
+ return x.replace(/^[\s\-–—:]+|[\s\-–—:]+$/g,'')}
+function parseTorrentEntry(file,index){
+ const path=String(file.path||file.name||''),name=String(file.name||path.split('/').pop()||'File');
+ const parts=path.split(/[\\/]/).filter(Boolean),base=name.replace(/\.[^.]+$/,'');
+ let folderSeason=null;
+ for(const part of parts.slice(0,-1)){const m=part.match(/\b(?:season|series)[\s._-]*(\d{1,2})\b/i)||part.match(/^s(\d{1,2})$/i);
+  if(m){folderSeason=+m[1];break}}
+ let season=null,episode=null,episodeEnd=null,match=null;
+ const pats=[/\bS(\d{1,2})[\s._-]*E(?:P)?(\d{1,3})(?:[\s._-]*E(?:P)?(\d{1,3}))?\b/i,
+  /\b(?:Season|Series)[\s._-]*(\d{1,2})[\s._-]*(?:Episode|Ep)[\s._-]*(\d{1,3})\b/i,
+  /\b(\d{1,2})x(\d{2,3})\b/];
+ for(const re of pats){match=base.match(re);if(match){season=+match[1];episode=+match[2];episodeEnd=match[3]?+match[3]:null;break}}
+ if(episode==null){match=base.match(/\b(?:Episode|Ep)[\s._-]*(\d{1,3})\b/i)||base.match(/^E(\d{1,3})\b/i);
+  if(match){episode=+match[1];season=folderSeason}}
+ if(season==null)season=folderSeason;
+ if(episode!=null&&season==null)season=1;
+ let title='';
+ if(match){const after=cleanEpTitle(base.slice(match.index+match[0].length));
+  const before=cleanEpTitle(base.slice(0,match.index));
+  title=(after.length>=2?after:before)||cleanEpTitle(base)}
+ else title=cleanEpTitle(base)||name;
+ const pad=n=>String(n).padStart(2,'0');
+ const label=(season!=null&&episode!=null)?'S'+pad(season)+'E'+pad(episode)+(episodeEnd?'-E'+pad(episodeEnd):'')
+  :(episode!=null?'Episode '+episode:(season!=null?'Season '+season:''));
+ const group=season==null?'Other files':(season===0?'Specials':'Season '+season);
+ return{file,index,path,name,season,episode,episodeEnd,title,label,group,
+  ext:((name.match(/\.([a-z0-9]+)$/i)||[])[1]||'').toUpperCase(),length:file.length||0}}
+function epSort(a,b){const sa=a.season==null?999:a.season,sb=b.season==null?999:b.season;
+ if(sa!==sb)return sa-sb;const ea=a.episode==null?9999:a.episode,eb=b.episode==null?9999:b.episode;
+ if(ea!==eb)return ea-eb;const ms=mediaScore(a.name)-mediaScore(b.name);if(ms)return ms;
+ return b.length-a.length||a.name.localeCompare(b.name)}
+function markWatched(e,val){const m=loadMap(LS_WATCHED);if(val)m[entryKey(e)]={t:Date.now()};else delete m[entryKey(e)];saveMap(LS_WATCHED,m)}
+function saveCurrentResume(force){if(!wtCurrent||!isFinite(v.duration)||v.duration<30||!isFinite(v.currentTime))return;
+ const now=Date.now();if(!force&&now-wtLastSave<5000)return;wtLastSave=now;
+ const pos=v.currentTime,dur=v.duration;if(pos<5)return;
+ const m=loadMap(LS_RESUME);
+ if(pos/dur>=.95){delete m[entryKey(wtCurrent)];markWatched(wtCurrent,true)}
+ else m[entryKey(wtCurrent)]={pos,dur,t:now};
+ saveMap(LS_RESUME,m)}
+function armResume(e){wtPendingResume=0;
+ if(wtResumeHandler){v.removeEventListener('loadedmetadata',wtResumeHandler);v.removeEventListener('canplay',wtResumeHandler);wtResumeHandler=null}
+ const r=resumeOf(e);if(!r||!(r.pos>10))return;wtPendingResume=r.pos;
+ const started=Date.now();
+ wtResumeHandler=()=>{if(!wtPendingResume||wtCurrent!==e)return;
+  if(isFinite(v.duration)&&v.duration>0){if(wtPendingResume<v.duration-15){v.currentTime=wtPendingResume;
+    tstat('Resumed '+e.label+' '+e.title+' at '+fmtClock(wtPendingResume)+'.')}
+   wtPendingResume=0;v.removeEventListener('loadedmetadata',wtResumeHandler);v.removeEventListener('canplay',wtResumeHandler);wtResumeHandler=null}
+  else if(Date.now()-started>60000){wtPendingResume=0;v.removeEventListener('loadedmetadata',wtResumeHandler);v.removeEventListener('canplay',wtResumeHandler);wtResumeHandler=null}};
+ v.addEventListener('loadedmetadata',wtResumeHandler);v.addEventListener('canplay',wtResumeHandler)}
+function updateEpisodeNav(){const i=wtCurrent?wtEntries.indexOf(wtCurrent):-1;
+ const prev=i>0?wtEntries[i-1]:null,next=(i>=0&&i<wtEntries.length-1)?wtEntries[i+1]:null;
+ $('torrentprev').disabled=!prev;$('torrentnext').disabled=!next;
+ $('torrentprev').textContent=prev?'⏮ Previous: '+(prev.label||prev.title):'⏮ Previous episode';
+ $('torrentnext').textContent=next?'Next: '+(next.label||next.title)+' ⏭':'Next episode ⏭';
+ $('torrentnowep').textContent=wtCurrent?('▶ '+(wtCurrent.label?wtCurrent.label+' · ':'')+wtCurrent.title):'No episode selected'}
+function renderTorrentBrowser(){const box=$('torrentseasons');if(!box)return;
+ $('torrentbrowser').hidden=!wtEntries.length;box.innerHTML='';updateEpisodeNav();if(!wtEntries.length)return;
+ const q=($('torrentsearch').value||'').trim().toLowerCase(),filter=$('torrentfilter').value,sort=$('torrentsort').value;
+ const watchedMap=loadMap(LS_WATCHED),resumeMap=loadMap(LS_RESUME);
+ let list=wtEntries.filter(e=>{const w=!!watchedMap[entryKey(e)],r=resumeMap[entryKey(e)];
+  if(filter==='watched'&&!w)return false;if(filter==='unwatched'&&w)return false;
+  if(filter==='continue'&&!(r&&r.pos>10))return false;
+  if(q&&!(e.label+' '+e.title+' '+e.name+' '+e.path+' '+e.group).toLowerCase().includes(q))return false;return true});
+ const sorters={episode:epSort,unwatched:(a,b)=>(!!watchedMap[entryKey(a)]-!!watchedMap[entryKey(b)])||epSort(a,b),
+  name:(a,b)=>a.title.localeCompare(b.title)||epSort(a,b),namedesc:(a,b)=>b.title.localeCompare(a.title)||epSort(a,b),
+  size:(a,b)=>b.length-a.length||epSort(a,b),sizesmall:(a,b)=>a.length-b.length||epSort(a,b)};
+ list=list.slice().sort(sorters[sort]||epSort);
+ const watchedCount=wtEntries.filter(e=>watchedMap[entryKey(e)]).length;
+ $('torrentcount').textContent='Showing '+list.length+' of '+wtEntries.length+' playable file'+(wtEntries.length===1?'':'s')+' · '+watchedCount+' watched. Tap an episode to stream it; ✓ marks watched.';
+ if(!list.length){const d=document.createElement('div');d.className='ep-empty';d.textContent='No episodes match that search/filter.';box.appendChild(d);return}
+ const groups=new Map();list.forEach(e=>{if(!groups.has(e.group))groups.set(e.group,[]);groups.get(e.group).push(e)});
+ const groupOrder=[...groups.keys()].sort((a,b)=>{const na=a==='Other files'?999:a==='Specials'?0:parseInt(a.replace(/\D/g,''),10);
+  const nb=b==='Other files'?999:b==='Specials'?0:parseInt(b.replace(/\D/g,''),10);return na-nb});
+ groupOrder.forEach(g=>{const eps=groups.get(g),det=document.createElement('details');det.className='season';
+  det.open=wtOpenSeasons.has(g)||!!q||filter!=='all';
+  det.addEventListener('toggle',()=>{if(det.open)wtOpenSeasons.add(g);else wtOpenSeasons.delete(g)});
+  const sum=document.createElement('summary');const gw=eps.filter(e=>watchedMap[entryKey(e)]).length;
+  sum.textContent=g+' ';
+  const meta=document.createElement('span');meta.className='meta';
+  meta.textContent=eps.length+' episode'+(eps.length===1?'':'s')+' · '+gw+' watched · '+fmtB(eps.reduce((a,e)=>a+e.length,0));
+  sum.appendChild(meta);det.appendChild(sum);
+  eps.forEach(e=>{const w=!!watchedMap[entryKey(e)],r=resumeMap[entryKey(e)];
+   const row=document.createElement('div');row.className='episode'+(e===wtCurrent?' playing':'')+(w?' watched':'');
+   const play=document.createElement('button');play.className='btn ep-play';
+   play.textContent=(e===wtCurrent?'▶ Playing · ':'▶ ')+(e.label?e.label+' · ':'')+e.title;
+   const m=document.createElement('span');m.className='meta';
+   m.textContent=[e.ext,fmtB(e.length),w?'✓ Watched':'',r&&r.pos>10?'Resume at '+fmtClock(r.pos)+(r.dur?' / '+fmtClock(r.dur):''):'',e.name!==e.title?e.name:''].filter(Boolean).join(' · ');
+   play.appendChild(m);play.onclick=()=>playTorrentFile(e);row.appendChild(play);
+   const wb=document.createElement('button');wb.className='btn ep-watch';wb.textContent=w?'✓ Watched':'○ Mark watched';
+   wb.setAttribute('aria-pressed',w?'true':'false');wb.setAttribute('aria-label',(w?'Mark unwatched: ':'Mark watched: ')+(e.label||e.title));
+   wb.onclick=()=>{markWatched(e,!w);if(!w){const rm=loadMap(LS_RESUME);delete rm[entryKey(e)];saveMap(LS_RESUME,rm)}renderTorrentBrowser()};
+   row.appendChild(wb);
+   if(r&&r.pos>10&&r.dur){const pr=document.createElement('div');pr.className='ep-prog';
+    const bar=document.createElement('i');bar.style.width=Math.min(100,Math.max(0,r.pos/r.dur*100))+'%';pr.appendChild(bar);row.appendChild(pr)}
+   det.appendChild(row)});
+  box.appendChild(det)})}
+function playTorrentFile(arg){if(!arg)return;
+ const entry=arg.file?arg:(wtEntries.find(e=>e.file===arg)||parseTorrentEntry(arg,0));
+ const file=entry.file;saveCurrentResume(true);wtCurrent=entry;armResume(entry);
+ const heading='🧲 '+(entry.label?entry.label+' · ':'')+entry.title;
  if(/\.flv$/i.test(file.name)){tstat('FLV torrent: downloading then playing via flv.js — '+file.name);
-  file.getBlobURL((e,url)=>{if(e){tstat('Torrent file error: '+e.message);return}
-   playMediaSource(url,file.name,{keepTorrent:true,objectUrl:url})});return}
+  renderTorrentBrowser();
+  file.getBlobURL((e,url)=>{if(wtCurrent!==entry)return;if(e){tstat('Torrent file error: '+e.message);return}
+   playMediaSource(url,file.name,{keepTorrent:true,objectUrl:url,label:heading})});return}
  $('yt').style.display='none';$('yt').src='';v.style.display='block';
  if(hls){hls.destroy();hls=null}if(typeof stopFlv==='function')stopFlv();
- now.textContent='🧲 '+file.name;
- tstat(/\.(avi|mkv)$/i.test(file.name)?'Trying '+file.name+' — AVI/MKV often will not play in a browser; convert to MP4 or use VLC if it fails.':'Streaming '+file.name+' — buffering from peers…');
+ now.textContent=heading;
+ tstat(/\.(avi|mkv)$/i.test(file.name)?'Trying '+file.name+' — AVI/MKV often will not play in a browser; convert to MP4 or use VLC if it fails.':'Streaming '+(entry.label?entry.label+' ':'')+entry.title+' — buffering from peers…');
  try{if(file.renderTo)file.renderTo(v,{autoplay:true,controls:true});
      else if(file.streamTo)file.streamTo(v);
-     else file.getBlobURL((e,url)=>{if(e){tstat('Torrent file error: '+e.message);return}v.src=url;v.play().catch(()=>{})});
+     else file.getBlobURL((e,url)=>{if(wtCurrent!==entry)return;if(e){tstat('Torrent file error: '+e.message);return}v.src=url;v.play().catch(()=>{})});
  }catch(e){tstat('Could not stream that file in browser: '+e.message+' (try MP4/WebM)')}
- v.play().catch(()=>{})}
+ renderTorrentBrowser();v.play().catch(()=>{})}
 async function startTorrent(id,label){$('torrentpanel').hidden=false;if(typeof stopFlv==='function')stopFlv();if(typeof clearObjectUrl==='function')clearObjectUrl();
- stopTorrent(true);current=null;currentObj={n:label||'Torrent',u:typeof id==='string'?id:'',torrent:1};
+ stopTorrent(true);$('torrentsearch').value='';$('torrentfilter').value='all';current=null;currentObj={n:label||'Torrent',u:typeof id==='string'?id:'',torrent:1};
  now.textContent='🧲 '+(label||'Torrent');window.scrollTo({top:0,behavior:'smooth'});
  tstat('Loading WebTorrent…');
  try{await loadWebTorrent()}catch(e){tstat(e.message);return}
@@ -417,17 +586,21 @@ async function startTorrent(id,label){$('torrentpanel').hidden=false;if(typeof s
  tstat('Connecting to trackers / peers…');
  let opts={announce:TRACKERS};
  wtTorrent=wtClient.add(id,opts,t=>{
-  tstat('Found: '+t.name+' ('+fmtB(t.length)+') — picking video file…');
-  const playable=t.files.filter(f=>/\.(mp4|webm|m4v|mov|ogv|flv|mkv|avi|mp3|m4a|ogg)$/i.test(f.name))
-    .sort((a,b)=>mediaScore(a.name)-mediaScore(b.name)||b.length-a.length);
-  const box=$('torrentfiles');box.innerHTML='';
-  if(t.files.length>1){const sel=document.createElement('select');sel.setAttribute('aria-label','Torrent file');
-   t.files.forEach((f,i)=>{const o=document.createElement('option');o.value=i;
-    o.textContent=f.name+' ('+fmtB(f.length)+')';sel.appendChild(o)});
-   sel.value=playable.length?t.files.indexOf(playable[0]):0;
-   sel.onchange=()=>playTorrentFile(t.files[+sel.value]);box.appendChild(sel)}
-  if(playable.length)playTorrentFile(playable[0]);
-  else tstat('No video/audio file found in this torrent. Files: '+t.files.map(f=>f.name).join(', '));
+  wtHash=t.infoHash||'';
+  const playable=t.files.filter(f=>/\.(mp4|webm|m4v|mov|ogv|flv|mkv|avi|mp3|m4a|ogg)$/i.test(f.name));
+  wtEntries=playable.map(f=>parseTorrentEntry(f,t.files.indexOf(f))).sort(epSort);
+  $('torrentfiles').innerHTML='';
+  if(wtEntries.length){
+   const resumeMap=loadMap(LS_RESUME);
+   const continuing=wtEntries.filter(e=>{const r=resumeMap[entryKey(e)];return r&&r.pos>10})
+    .sort((a,b)=>(resumeMap[entryKey(b)].t||0)-(resumeMap[entryKey(a)].t||0))[0];
+   const start=continuing||wtEntries[0];
+   wtOpenSeasons=new Set([start.group]);
+   const seasons=new Set(wtEntries.map(e=>e.group)).size;
+   tstat('Found: '+t.name+' ('+fmtB(t.length)+') — '+wtEntries.length+' playable file'+(wtEntries.length===1?'':'s')+' in '+seasons+' season/group'+(seasons===1?'':'s')+(continuing?'. Continuing where you left off.':'.'));
+   renderTorrentBrowser();playTorrentFile(start);
+  }else{$('torrentbrowser').hidden=true;
+   tstat('No video/audio file found in this torrent. Files: '+t.files.map(f=>f.name).join(', '))}
   t.on('done',()=>{torrentStats();tstat('Download complete — now seeding while this page stays open. Tap Stop to end.')});
  });
  wtTorrent.on('error',e=>tstat('Torrent error: '+(e.message||e)));
@@ -473,6 +646,23 @@ $('torrentfile').onchange=e=>{const f=e.target.files[0];if(f)startTorrent(f,f.na
 $('exsintel').onclick=()=>startTorrent(EXAMPLES.sintel.u,EXAMPLES.sintel.n);
 $('exbbb').onclick=()=>startTorrent(EXAMPLES.bbb.u,EXAMPLES.bbb.n);
 $('torrentstop').onclick=()=>{stopTorrent();v.pause()};
+$('torrentsearch').addEventListener('input',renderTorrentBrowser);
+$('torrentfilter').addEventListener('change',renderTorrentBrowser);
+$('torrentsort').addEventListener('change',renderTorrentBrowser);
+$('torrentprev').onclick=()=>{const i=wtEntries.indexOf(wtCurrent);if(i>0)playTorrentFile(wtEntries[i-1])};
+$('torrentnext').onclick=()=>{const i=wtEntries.indexOf(wtCurrent);if(i>=0&&i<wtEntries.length-1)playTorrentFile(wtEntries[i+1])};
+$('torrentclearmarks').onclick=()=>{if(!wtEntries.length)return;const prefix=(wtHash||(wtTorrent&&wtTorrent.name)||'torrent')+'|';
+ [LS_WATCHED,LS_RESUME].forEach(k=>{const m=loadMap(k);Object.keys(m).forEach(x=>{if(x.startsWith(prefix))delete m[x]});saveMap(k,m)});
+ renderTorrentBrowser();tstat('Cleared watched/resume marks for this torrent in this browser.')};
+v.addEventListener('timeupdate',()=>{if(!wtCurrent)return;saveCurrentResume(false);
+ if(isFinite(v.duration)&&v.duration>30&&v.currentTime/v.duration>=.9&&!isWatched(wtCurrent)){markWatched(wtCurrent,true);renderTorrentBrowser()}});
+v.addEventListener('pause',()=>saveCurrentResume(true));
+v.addEventListener('ended',()=>{if(!wtCurrent)return;const done=wtCurrent,i=wtEntries.indexOf(done);
+ markWatched(done,true);const m=loadMap(LS_RESUME);delete m[entryKey(done)];saveMap(LS_RESUME,m);
+ if($('torrentautonext').checked&&i>=0&&i<wtEntries.length-1){tstat('Finished '+(done.label||done.title)+' — playing next episode.');playTorrentFile(wtEntries[i+1])}
+ else{renderTorrentBrowser();tstat('Finished '+(done.label||done.title)+'.')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCurrentResume(true)});
+window.addEventListener('beforeunload',()=>saveCurrentResume(true));
 ['dragover','dragleave','drop'].forEach(ev=>$('torrentpanel').addEventListener(ev,e=>{
  e.preventDefault();$('torrentpanel').classList.toggle('dragover',ev==='dragover');
  if(ev==='drop'){const f=e.dataTransfer.files&&e.dataTransfer.files[0];
@@ -508,7 +698,7 @@ async function playMediaSource(src,name,opts){opts=opts||{};
  if(opts.objectUrl)objectUrl=opts.objectUrl;
  $('yt').style.display='none';$('yt').src='';v.style.display='block';
  current=opts.url||name;currentObj={n:name,u:opts.url||'',file:1};
- now.textContent='📁 '+name;epg.textContent='';window.scrollTo({top:0,behavior:'smooth'});
+ now.textContent=opts.label||('📁 '+name);epg.textContent='';window.scrollTo({top:0,behavior:'smooth'});
  const ext=mediaExt(name)||mediaExt(src);
  const mime={mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime',mkv:'video/x-matroska',avi:'video/x-msvideo',flv:'video/x-flv',ogv:'video/ogg'}[ext];
  const can=mime?v.canPlayType(mime):'';
@@ -578,6 +768,101 @@ $('filestop').onclick=()=>{stopFlv();v.pause();v.removeAttribute('src');v.load()
  e.preventDefault();$('filepanel').classList.toggle('dragover',ev==='dragover');
  if(ev==='drop'){const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)handleDroppedFile(f)}}));
 renderSavedFiles();
+
+// ===== Private GitHub sync (user token, localStorage only, api.github.com only) =====
+const SYNC_REPO='Ezsubnet/uk-tv-updates',SYNC_FILE='magnets-private.json',LS_TOKEN='uktv_github_token';
+const syncUrl='https://api.github.com/repos/'+SYNC_REPO+'/contents/'+SYNC_FILE;
+const sstat=t=>{$('syncstatus').textContent=t};
+function syncToken(){const typed=$('synctoken').value.trim();
+ if(typed){localStorage.setItem(LS_TOKEN,typed);$('synctoken').value='';syncTokenHint();return typed}
+ return localStorage.getItem(LS_TOKEN)||''}
+function syncTokenHint(){$('synctoken').placeholder=localStorage.getItem(LS_TOKEN)
+ ?'Token saved on this device — paste a new one to replace it':'Paste your GitHub token (github_pat_…)'}
+function syncHeaders(token){return{Accept:'application/vnd.github+json',
+ Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'}}
+const b64enc=str=>btoa(unescape(encodeURIComponent(str)));
+const b64dec=b64=>decodeURIComponent(escape(atob(String(b64||'').replace(/\s/g,''))));
+function syncError(status,action){if(status===401)return 'GitHub rejected the token (401) — it may be expired, revoked, or mistyped. Paste a fresh fine-grained token.';
+ if(status===403)return 'GitHub refused ('+action+', 403) — the token likely lacks Contents read/write on '+SYNC_REPO+' (a read-only token cannot push), or hit a rate limit.';
+ if(status===404)return 'GitHub returned 404 — the token cannot see the private repo '+SYNC_REPO+', or the file does not exist yet. Check the token is scoped to that repo only.';
+ if(status===409)return 'Sync conflict (409) — the file changed on GitHub. Try again; push re-merges first.';
+ if(status===422)return 'GitHub rejected the update (422) — usually a stale file version. Pull, then push again.';
+ return 'GitHub '+action+' failed ('+status+').'}
+async function syncGet(token){const r=await fetch(syncUrl,{headers:syncHeaders(token),cache:'no-store'});
+ if(r.status===404){ // file may not exist yet; distinguish via repo check only on test
+  return{data:null,sha:null,missing:true}}
+ if(!r.ok)throw new Error(syncError(r.status,'read'));
+ const j=await r.json();let data=null;
+ try{data=JSON.parse(b64dec(j.content))}catch(e){throw new Error('magnets-private.json on GitHub is not valid JSON — fix or delete it in the repo, then push again.')}
+ return{data,sha:j.sha,missing:false}}
+async function syncPut(token,data,sha){const body={message:'UK TV private sync '+new Date().toISOString(),
+  content:b64enc(JSON.stringify(data,null,2))};
+ if(sha)body.sha=sha;
+ const r=await fetch(syncUrl,{method:'PUT',headers:{...syncHeaders(token),'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error(syncError(r.status,'push'));
+ return r.json()}
+const asArr=x=>Array.isArray(x)?x:[];
+const asMap=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+function collectLocal(){return{version:1,updatedAt:new Date().toISOString(),
+ magnets:loadSaved(),files:loadSavedFiles(),favourites:[...favs],recent:recents.slice(0,30),
+ watched:loadMap(LS_WATCHED),resume:loadMap(LS_RESUME)}}
+function mergeSync(remote,local){remote=remote||{};local=local||{};
+ const mag=new Map();[...asArr(remote.magnets),...asArr(local.magnets)].forEach(m=>{
+  if(m&&typeof m.u==='string'&&/^magnet:\?/i.test(m.u))mag.set(m.u,{n:String(m.n||'Saved magnet'),u:m.u})});
+ const files=new Map();[...asArr(remote.files),...asArr(local.files)].forEach(f=>{
+  if(f&&typeof f.n==='string')files.set((f.kind||'')+'|'+(f.u||'')+'|'+f.n,
+   {n:f.n,u:String(f.u||''),kind:f.kind==='url'?'url':'local',t:+f.t||0})});
+ const mergeMap=(a,b)=>{const out={...asMap(a)};Object.entries(asMap(b)).forEach(([k,val])=>{
+   if(!out[k]||((val&&val.t)||0)>=((out[k]&&out[k].t)||0))out[k]=val});return out};
+ return{version:1,updatedAt:new Date().toISOString(),
+  magnets:[...mag.values()].slice(0,500),
+  files:[...files.values()].sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,500),
+  favourites:[...new Set([...asArr(remote.favourites),...asArr(local.favourites)].filter(x=>typeof x==='string'))],
+  recent:[...new Set([...asArr(local.recent),...asArr(remote.recent)].filter(x=>typeof x==='string'))].slice(0,30),
+  watched:mergeMap(remote.watched,local.watched),resume:mergeMap(remote.resume,local.resume)}}
+function applySync(data){localStorage.setItem(LS_MAG,JSON.stringify(asArr(data.magnets).slice(0,100)));
+ localStorage.setItem(LS_FILES,JSON.stringify(asArr(data.files).slice(0,100)));
+ favs=new Set(asArr(data.favourites));localStorage.setItem('uktv_favs',JSON.stringify([...favs]));
+ recents=asArr(data.recent).slice(0,30);localStorage.setItem('uktv_recent',JSON.stringify(recents));
+ saveMap(LS_WATCHED,asMap(data.watched));saveMap(LS_RESUME,asMap(data.resume));
+ renderSaved();renderSavedFiles();if(wtEntries.length)renderTorrentBrowser();render()}
+const syncCounts=d=>asArr(d.magnets).length+' magnets, '+asArr(d.files).length+' files, '+asArr(d.favourites).length+' favourites';
+let syncBusy=false;
+async function syncRun(fn){if(syncBusy)return;const token=syncToken();
+ if(!token){sstat('Paste your GitHub token first (Contents read/write on '+SYNC_REPO+' only).');$('synctoken').focus();return}
+ syncBusy=true;['syncpush','syncpull','synctest'].forEach(id=>$(id).disabled=true);
+ try{await fn(token)}catch(e){sstat(e.message||'Sync failed (network?). Token was only sent to api.github.com.')}
+ finally{syncBusy=false;['syncpush','syncpull','synctest'].forEach(id=>$(id).disabled=false)}}
+$('syncbtn').onclick=()=>{const p=$('syncpanel');p.hidden=!p.hidden;syncTokenHint();
+ if(!p.hidden){p.scrollIntoView({behavior:'smooth'});if(!localStorage.getItem(LS_TOKEN))$('synctoken').focus()}};
+$('synctokensave').onclick=()=>{const t=$('synctoken').value.trim();
+ if(!t){sstat(localStorage.getItem(LS_TOKEN)?'A token is already saved on this device. Paste a new one to replace it.':'Paste a token first.');return}
+ localStorage.setItem(LS_TOKEN,t);$('synctoken').value='';syncTokenHint();
+ sstat('Token saved in this browser only. It is sent only to api.github.com. Never share it.')};
+$('synctokenclear').onclick=()=>{localStorage.removeItem(LS_TOKEN);$('synctoken').value='';syncTokenHint();
+ sstat('Saved token cleared from this device. Synced data on GitHub is untouched.')};
+$('synctest').onclick=()=>syncRun(async token=>{sstat('Testing connection to '+SYNC_REPO+'…');
+ const r=await fetch('https://api.github.com/repos/'+SYNC_REPO,{headers:syncHeaders(token),cache:'no-store'});
+ if(!r.ok)throw new Error(syncError(r.status,'repo check'));
+ const repo=await r.json();
+ const got=await syncGet(token);
+ sstat('Connected: '+repo.full_name+' ('+(repo.private?'private':'PUBLIC — check this!')+'). '+
+  (got.missing||!got.data?'No magnets-private.json yet — Push creates it.':'magnets-private.json found: '+syncCounts(got.data)+'.'))});
+$('syncpull').onclick=()=>syncRun(async token=>{sstat('Pulling from '+SYNC_REPO+'…');
+ const got=await syncGet(token);
+ if(got.missing||!got.data){sstat('Nothing to pull yet — magnets-private.json does not exist. Push from a device first (needs Contents read/write; read-only cannot push).');return}
+ const merged=mergeSync(got.data,collectLocal());applySync(merged);
+ sstat('Pulled and merged: '+syncCounts(merged)+'. Watched/resume marks merged too.')});
+$('syncpush').onclick=()=>syncRun(async token=>{sstat('Pushing to '+SYNC_REPO+' (merging with existing first)…');
+ let got=await syncGet(token);
+ let merged=mergeSync(got.data,collectLocal());
+ try{await syncPut(token,merged,got.sha)}
+ catch(e){if(!/409|422/.test(e.message))throw e;
+  got=await syncGet(token);merged=mergeSync(got.data,collectLocal());await syncPut(token,merged,got.sha)}
+ applySync(merged);
+ sstat('Pushed to private '+SYNC_REPO+'/'+SYNC_FILE+': '+syncCounts(merged)+'. Pull on your other device to get them there.')});
+syncTokenHint();
+
 
 buildChips();render();
 (function(){const m=location.hash.match(/ch=(\d+)/);if(m&&CH[+m[1]])play(CH[+m[1]]);
