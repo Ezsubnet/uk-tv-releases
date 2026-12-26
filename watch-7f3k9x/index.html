@@ -82,6 +82,23 @@ nav.tabs button,.chip{white-space:normal;overflow-wrap:anywhere}
  .chips{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
 }
 @media(max-width:420px){.searchbar{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,1fr)}}
+
+/* Chips grid fix: no sideways scrolling, all visible */
+.chips{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important;width:100%;max-width:100%;align-items:stretch}
+.chip{width:100%!important;height:100%;min-height:52px;white-space:normal!important;overflow-wrap:anywhere;text-align:center;display:flex;align-items:center;justify-content:center}
+nav.tabs{overflow:visible!important;max-width:100%}
+nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
+.topbar,.sechead{flex-wrap:wrap!important;max-width:100%}
+.clock,.tag,.count{white-space:normal;overflow-wrap:anywhere}
+.searchbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important;max-width:100%}
+.searchbar input[type=search]{grid-column:1/-1!important}
+.searchbar .btn,.searchbar select,.searchbar .toggle{width:100%!important;height:100%;min-height:52px;white-space:normal!important;overflow-wrap:anywhere;justify-content:center;text-align:center}
+.grid,.multi{max-width:100%;overflow:visible}
+.tile{height:100%}
+@media(min-width:641px) and (max-width:1099px){.chips{grid-template-columns:repeat(5,minmax(0,1fr))!important}.searchbar{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(min-width:1100px){.chips{grid-template-columns:repeat(6,minmax(0,1fr))!important}.searchbar{grid-template-columns:repeat(5,minmax(0,1fr))!important}nav.tabs{display:grid!important;grid-template-columns:1fr!important}}
+@media(max-width:1099px){nav.tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media(max-width:360px){.chips{gap:6px!important}.chip{font-size:13px;padding:8px 4px}}
 </style></head><body>
 <a class="skip" href="#browse">Skip to channels</a>
 <header class="site"><div class="wrap">
