@@ -118,7 +118,7 @@ nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
 <header class="site"><div class="wrap">
 <div class="topbar"><div class="logo" aria-label="UK TV home">UK <span>TV</span></div><div class="tag">Live TV · 24/7 · Radio · Catch-up</div><div class="clock" id="clock" aria-live="off"></div></div>
 <nav class="tabs" aria-label="Main sections">
-<button data-cat="All">📺 Live TV</button><button data-cat="🕐 24/7">🕐 24/7</button><button data-cat="📻 Radio">📻 Radio</button><button data-cat="🇨🇦 Canada">🇨🇦 Canada</button><button data-cat="🇺🇸 USA">🇺🇸 USA</button><button data-cat="🇦🇺 Australia">🇦🇺 Australia</button><button data-cat="🇮🇪 Ireland">🇮🇪 Ireland</button><button data-cat="↩ Catch-up">↩ Catch-up</button><button data-cat="Favourites">★ Favourites</button><button data-cat="Recent">Recent</button><button data-cat="🧲 Torrent">🧲 Torrent</button>
+<button data-cat="All">📺 Live TV</button><button data-cat="🕐 24/7">🕐 24/7</button><button data-cat="📻 Radio">📻 Radio</button><button data-cat="🇨🇦 Canada">🇨🇦 Canada</button><button data-cat="🇺🇸 USA">🇺🇸 USA</button><button data-cat="🇦🇺 Australia">🇦🇺 Australia</button><button data-cat="🇮🇪 Ireland">🇮🇪 Ireland</button><button data-cat="↩ Catch-up">↩ Catch-up</button><button data-cat="Favourites">★ Favourites</button><button data-cat="Recent">Recent</button><button data-cat="🧲 Torrent">🧲 Torrent</button><button data-cat="📁 Files">📁 Files</button>
 </nav></div></header>
 <main class="wrap">
 <div class="searchbar" role="search">
@@ -129,7 +129,7 @@ nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
 <button class="btn" id="pip" aria-label="Pop out player">⧉ Pop-out</button><button class="btn" id="full" aria-label="Fullscreen player">⛶ Full</button>
 <button class="btn" id="multi" aria-label="Multi-screen">▦ Multi</button>
 <label class="skip" for="sleep">Sleep timer</label><select id="sleep" aria-label="Sleep timer"><option value="0">Sleep: Off</option><option value="15">15m</option><option value="30">30m</option><option value="60">1h</option><option value="120">2h</option></select>
-<button class="btn" id="addpl">+ Playlist</button><button class="btn" id="share">Share</button><button class="btn" id="feedback">💬 Feedback</button><button class="btn" id="torrentbtn">🧲 Torrent</button>
+<button class="btn" id="addpl">+ Playlist</button><button class="btn" id="share">Share</button><button class="btn" id="feedback">💬 Feedback</button><button class="btn" id="torrentbtn">🧲 Torrent</button><button class="btn" id="filebtn">📁 Files</button>
 </div>
 <section class="hero" aria-label="Player"><div class="playerbox" id="players"><video id="v" controls playsinline aria-label="TV player"></video><iframe id="yt" title="YouTube live player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <div class="now" id="now" aria-live="polite">Pick a channel</div><div class="epg" id="epg"></div><div class="status" id="status" role="status" aria-live="polite">Loading channels…</div></section>
@@ -161,6 +161,23 @@ nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
 <div class="stat"><b id="tsize">0 MB</b>Size</div>
 </div>
 <div class="status" id="torrentstatus" role="status" aria-live="polite">No torrent loaded. Examples are Creative Commons films from WebTorrent's free-torrents list.</div>
+</section>
+<section class="torrent" id="filepanel" aria-label="Media files" hidden>
+<h2>📁 Media files — MP4 · AVI · MKV · WebM · MOV · FLV</h2>
+<p>Open or drop your own <b>MP4 / AVI / MKV / WebM / MOV / FLV</b> file, or paste a direct file URL. Local files stay on your device — nothing is uploaded.</p>
+<p><b>Honest codec limits:</b> MP4 (H.264/AAC) and WebM play best in browsers. <b>AVI and MKV often will not play</b> (browser has no codec for them) and may need converting to MP4 or playing in VLC. MOV depends on its codec. <b>FLV</b> plays via flv.js where the browser supports Media Source Extensions; a direct FLV URL also needs CORS permission from its server.</p>
+<div class="row"><input id="fileurl" type="text" placeholder="https://example.com/movie.mp4  (.mp4 .avi .mkv .webm .mov .flv)" autocomplete="off" aria-label="Direct media file URL">
+<button class="btn" id="fileurlgo">▶ Play URL</button></div>
+<div class="row"><input id="filename" type="text" placeholder="Name for saved file / URL (optional)" aria-label="Saved file name"><button class="btn" id="fileurlsave">💾 Save URL</button></div>
+<div class="btns">
+<label class="btn" for="mediafile" style="display:flex;align-items:center;justify-content:center;cursor:pointer">📂 Open MP4/AVI/MKV/WebM/MOV/FLV file</label>
+<input id="mediafile" type="file" accept=".mp4,.m4v,.webm,.mov,.mkv,.avi,.flv,.ogv,.mp3,.m4a,.ogg,video/*,audio/*" multiple hidden>
+<button class="btn" id="filestop">⏹ Stop file</button>
+</div>
+<h3>💾 My saved files</h3>
+<p>Saved URLs replay anytime. Local files are saved by <b>name only</b> (browsers cannot keep the file itself) — after a reload, tap the name and re-open the file to play it again.</p>
+<div id="savedfiles" class="btns"></div>
+<div class="status" id="filestatus" role="status" aria-live="polite">No file loaded. Drop a media file anywhere on the page to play it.</div>
 </section>
 <section class="browse" id="browse" aria-label="Channels">
 <div class="sechead"><h1 id="sechead">Live TV</h1><span class="count" id="count"></span></div>
@@ -242,11 +259,11 @@ function filtered(){const s=q.value.trim().toLowerCase();let base;
  else if(cat==='Favourites')base=allCh().filter(c=>favs.has(c.u));
  else base=pool().filter(c=>cat==='All'||extra[cat]||c.g===cat);
  return base.filter(c=>(!$('deadhide').checked||!dead.has(c.u)||c.u===current)&&(!s||c.n.toLowerCase().includes(s)||(c.g||'').toLowerCase().includes(s)))}
-const mainCats=['All','🕐 24/7','📻 Radio','🇨🇦 Canada','🇺🇸 USA','🇦🇺 Australia','🇮🇪 Ireland','↩ Catch-up','📂 My Playlist','🧲 Torrent','Favourites','Recent'];
+const mainCats=['All','🕐 24/7','📻 Radio','🇨🇦 Canada','🇺🇸 USA','🇦🇺 Australia','🇮🇪 Ireland','↩ Catch-up','📂 My Playlist','🧲 Torrent','📁 Files','Favourites','Recent'];
 function buildChips(){document.querySelectorAll('nav.tabs button').forEach(b=>{b.setAttribute('aria-current',b.dataset.cat===cat?'page':'false');b.onclick=()=>selectCat(b.dataset.cat)});chips.innerHTML='';const groups=[...new Set(CH.map(c=>c.g))].sort();
  [...mainCats,...groups].forEach(c=>{const b=document.createElement('button');b.className='chip'+(c===cat?' on':'');b.textContent=c;
  b.onclick=()=>selectCat(c);chips.appendChild(b)})}
-async function selectCat(c){cat=c;shown=120;buildChips();$('torrentpanel').hidden=(c!=='🧲 Torrent');
+async function selectCat(c){cat=c;shown=120;buildChips();$('torrentpanel').hidden=(c!=='🧲 Torrent');$('filepanel').hidden=(c!=='📁 Files');if(c==='📁 Files')renderSavedFiles();
  const cc={'🇨🇦 Canada':'ca','🇺🇸 USA':'us','🇦🇺 Australia':'au','🇮🇪 Ireland':'ie'}[c];
  if(cc&&!extra[c]){status.textContent='Loading '+c+'…';try{extra[c]=await loadM3U('https://iptv-org.github.io/iptv/countries/'+cc+'.m3u',c)}catch(e){extra[c]=[];status.textContent='Country load failed (network/CORS)'}}
  if(c==='📻 Radio'&&extra[c].length<=RUST.length){loadRadioBrowser()}
@@ -286,6 +303,8 @@ function attach(video,c,onfail){let h=null;
  else{video.onerror=onfail;video.src=c.u;video.play().then(()=>{if(video===v)status.textContent='Playing'}).catch(onfail)}
  return h}
 function play(c,auto){if(c.torrent){startTorrent(c.u,c.n);return}
+ if(/\.flv(\?|#|$)/i.test(c.u||'')){playMediaSource(c.u,c.n,{url:c.u});return}
+ if(typeof stopFlv==='function')stopFlv();if(typeof clearObjectUrl==='function')clearObjectUrl();v.onerror=null;
  if(typeof stopTorrent==='function'&&wtTorrent)stopTorrent(true);
  if(!auto){skipTried=new Set();skipCount=0}skipTried.add(c.u);current=c.u;currentObj=c;remember(c);
  const idx=CH.indexOf(c);try{history.replaceState(null,'',idx>=0?'#ch='+idx:'#u='+encodeURIComponent(c.u))}catch(e){}
@@ -377,15 +396,19 @@ function torrentStats(){if(!wtTorrent)return;const t=wtTorrent;
  $('teta').textContent=t.done?'Done':fmtETA(t.timeRemaining);$('tsize').textContent=fmtB(t.length||0);
  if(!t.done&&t.numPeers===0)tstat('Searching for WebRTC peers / web seeds… (normal torrents with only TCP/UDP peers cannot connect in a browser)')}
 function playTorrentFile(file){if(!file)return;
+ if(/\.flv$/i.test(file.name)){tstat('FLV torrent: downloading then playing via flv.js — '+file.name);
+  file.getBlobURL((e,url)=>{if(e){tstat('Torrent file error: '+e.message);return}
+   playMediaSource(url,file.name,{keepTorrent:true,objectUrl:url})});return}
  $('yt').style.display='none';$('yt').src='';v.style.display='block';
- if(hls){hls.destroy();hls=null}
- now.textContent='🧲 '+file.name;tstat('Streaming '+file.name+' — buffering from peers…');
+ if(hls){hls.destroy();hls=null}if(typeof stopFlv==='function')stopFlv();
+ now.textContent='🧲 '+file.name;
+ tstat(/\.(avi|mkv)$/i.test(file.name)?'Trying '+file.name+' — AVI/MKV often will not play in a browser; convert to MP4 or use VLC if it fails.':'Streaming '+file.name+' — buffering from peers…');
  try{if(file.renderTo)file.renderTo(v,{autoplay:true,controls:true});
      else if(file.streamTo)file.streamTo(v);
      else file.getBlobURL((e,url)=>{if(e){tstat('Torrent file error: '+e.message);return}v.src=url;v.play().catch(()=>{})});
  }catch(e){tstat('Could not stream that file in browser: '+e.message+' (try MP4/WebM)')}
  v.play().catch(()=>{})}
-async function startTorrent(id,label){$('torrentpanel').hidden=false;
+async function startTorrent(id,label){$('torrentpanel').hidden=false;if(typeof stopFlv==='function')stopFlv();if(typeof clearObjectUrl==='function')clearObjectUrl();
  stopTorrent(true);current=null;currentObj={n:label||'Torrent',u:typeof id==='string'?id:'',torrent:1};
  now.textContent='🧲 '+(label||'Torrent');window.scrollTo({top:0,behavior:'smooth'});
  tstat('Loading WebTorrent…');
@@ -395,8 +418,8 @@ async function startTorrent(id,label){$('torrentpanel').hidden=false;
  let opts={announce:TRACKERS};
  wtTorrent=wtClient.add(id,opts,t=>{
   tstat('Found: '+t.name+' ('+fmtB(t.length)+') — picking video file…');
-  const playable=t.files.filter(f=>/\.(mp4|webm|m4v|mov|ogv|mp3|m4a|ogg)$/i.test(f.name))
-    .sort((a,b)=>b.length-a.length);
+  const playable=t.files.filter(f=>/\.(mp4|webm|m4v|mov|ogv|flv|mkv|avi|mp3|m4a|ogg)$/i.test(f.name))
+    .sort((a,b)=>mediaScore(a.name)-mediaScore(b.name)||b.length-a.length);
   const box=$('torrentfiles');box.innerHTML='';
   if(t.files.length>1){const sel=document.createElement('select');sel.setAttribute('aria-label','Torrent file');
    t.files.forEach((f,i)=>{const o=document.createElement('option');o.value=i;
@@ -404,7 +427,7 @@ async function startTorrent(id,label){$('torrentpanel').hidden=false;
    sel.value=playable.length?t.files.indexOf(playable[0]):0;
    sel.onchange=()=>playTorrentFile(t.files[+sel.value]);box.appendChild(sel)}
   if(playable.length)playTorrentFile(playable[0]);
-  else tstat('No browser-playable video/audio file in this torrent (MKV/AVI usually will not play). Files: '+t.files.map(f=>f.name).join(', '));
+  else tstat('No video/audio file found in this torrent. Files: '+t.files.map(f=>f.name).join(', '));
   t.on('done',()=>{torrentStats();tstat('Download complete — now seeding while this page stays open. Tap Stop to end.')});
  });
  wtTorrent.on('error',e=>tstat('Torrent error: '+(e.message||e)));
@@ -453,11 +476,108 @@ $('torrentstop').onclick=()=>{stopTorrent();v.pause()};
 ['dragover','dragleave','drop'].forEach(ev=>$('torrentpanel').addEventListener(ev,e=>{
  e.preventDefault();$('torrentpanel').classList.toggle('dragover',ev==='dragover');
  if(ev==='drop'){const f=e.dataTransfer.files&&e.dataTransfer.files[0];
-  if(f)startTorrent(f,f.name)}}));
+  if(f)handleDroppedFile(f)}}));
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();
  const f=e.dataTransfer.files&&e.dataTransfer.files[0];
- if(f&&/\.torrent$/i.test(f.name))startTorrent(f,f.name)});
+ if(f)handleDroppedFile(f)});
+
+
+// ===== Media files: MP4/AVI/MKV/WebM/MOV/FLV (local, direct URL, torrent picker) =====
+let flvPlayer=null,flvLoading=null,objectUrl=null;
+const sessionFiles=new Map(); // name -> File, this session only
+const MEDIA_RE=/\.(mp4|m4v|webm|mov|mkv|avi|flv|ogv|mp3|m4a|ogg)$/i;
+function mediaExt(name){const m=String(name||'').split(/[?#]/)[0].match(/\.([a-z0-9]+)$/i);return m?m[1].toLowerCase():''}
+function mediaScore(name){const e=mediaExt(name);
+ return {mp4:0,webm:1,m4v:2,mov:3,ogv:4,mp3:5,m4a:6,ogg:7,flv:8,mkv:9,avi:10}[e]??11}
+function fstat(t){const el=$('filestatus');if(el)el.textContent=t;status.textContent=t}
+function stopFlv(){if(flvPlayer){try{flvPlayer.pause();flvPlayer.unload();flvPlayer.detachMediaElement();flvPlayer.destroy()}catch(e){}flvPlayer=null}}
+function clearObjectUrl(){if(objectUrl){try{URL.revokeObjectURL(objectUrl)}catch(e){}objectUrl=null}}
+function loadFlv(){if(window.flvjs)return Promise.resolve();
+ if(flvLoading)return flvLoading;
+ flvLoading=new Promise((res,rej)=>{const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/flv.js@1.6.2/dist/flv.min.js';
+  sc.onload=()=>window.flvjs?res():rej(new Error('flv.js failed to load'));
+  sc.onerror=()=>{flvLoading=null;rej(new Error('flv.js CDN blocked/unreachable'))};
+  document.head.appendChild(sc)});
+ return flvLoading}
+async function playMediaSource(src,name,opts){opts=opts||{};
+ if(!opts.keepTorrent&&typeof stopTorrent==='function'&&wtTorrent)stopTorrent(true);
+ stopFlv();if(hls){hls.destroy();hls=null}
+ if(objectUrl&&objectUrl!==src)clearObjectUrl();
+ if(opts.objectUrl)objectUrl=opts.objectUrl;
+ $('yt').style.display='none';$('yt').src='';v.style.display='block';
+ current=opts.url||name;currentObj={n:name,u:opts.url||'',file:1};
+ now.textContent='📁 '+name;epg.textContent='';window.scrollTo({top:0,behavior:'smooth'});
+ const ext=mediaExt(name)||mediaExt(src);
+ const mime={mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime',mkv:'video/x-matroska',avi:'video/x-msvideo',flv:'video/x-flv',ogv:'video/ogg'}[ext];
+ const can=mime?v.canPlayType(mime):'';
+ if(ext==='flv'){
+  fstat('Loading FLV player (flv.js) for '+name+'…');
+  try{await loadFlv()}catch(e){fstat(e.message+' — FLV cannot play. Convert to MP4 or use VLC.');return}
+  if(!flvjs.isSupported()){fstat('This browser does not support flv.js (Media Source Extensions). Convert FLV to MP4 or use VLC.');return}
+  v.removeAttribute('src');v.load();
+  flvPlayer=flvjs.createPlayer({type:'flv',url:src,isLive:false,hasAudio:true,hasVideo:true},
+   {enableStashBuffer:true,stashInitialSize:384});
+  flvPlayer.attachMediaElement(v);flvPlayer.load();
+  flvPlayer.on(flvjs.Events.ERROR,(type,detail)=>fstat('FLV failed ('+type+' / '+detail+'). Direct FLV URLs need CORS from their server; otherwise convert to MP4 or use VLC.'));
+  const pr=flvPlayer.play();if(pr&&pr.catch)pr.catch(()=>fstat('FLV loaded — tap play on the player.'));
+  fstat('Playing FLV via flv.js: '+name);return}
+ v.onerror=()=>fstat('Could not play '+name+' in this browser'+(ext?' ('+ext.toUpperCase()+' codec/container not supported)':'')+'. AVI/MKV/MOV often need converting to MP4 (H.264/AAC) or VLC.');
+ v.src=src;
+ if((ext==='avi'||ext==='mkv')&&!can)fstat('Trying '+name+' — this browser reports no '+ext.toUpperCase()+' support, so it will likely fail. Convert to MP4 or use VLC.');
+ else fstat('Playing '+name+(ext?' ('+ext.toUpperCase()+')':'')+'…');
+ v.play().catch(()=>fstat('Loaded '+name+' — tap play. If it stays black, the codec is unsupported (convert to MP4 or use VLC).'))}
+function playLocalFile(file){if(!file)return;
+ sessionFiles.set(file.name,file);saveFileEntry(file.name,'','local');
+ const url=URL.createObjectURL(file);
+ playMediaSource(url,file.name,{objectUrl:url})}
+function playDirectUrl(url,name){url=(url||'').trim();
+ if(!/^https?:\/\//i.test(url)){fstat('Paste a direct http(s) file URL first.');return}
+ if(location.protocol==='https:'&&/^http:\/\//i.test(url))fstat('Warning: http:// file on an https:// site is usually blocked as mixed content — use an https:// URL. Trying anyway…');
+ const n=(name||'').trim()||decodeURIComponent(url.split(/[?#]/)[0].split('/').pop()||'Media file');
+ saveFileEntry(n,url,'url');playMediaSource(url,n,{url})}
+function handleDroppedFile(f){
+ if(/\.torrent$/i.test(f.name)){startTorrent(f,f.name);return}
+ if(MEDIA_RE.test(f.name)||/^(video|audio)\//.test(f.type||'')){$('filepanel').hidden=false;playLocalFile(f);return}
+ fstat('Unsupported dropped file: '+f.name+' (use .torrent, MP4, AVI, MKV, WebM, MOV or FLV)')}
+const LS_FILES='uktv_files';
+const loadSavedFiles=()=>{try{return JSON.parse(localStorage.getItem(LS_FILES)||'[]')}catch(e){return[]}};
+function saveFileEntry(n,u,kind){let l=loadSavedFiles().filter(x=>!(x.n===n&&x.u===u&&x.kind===kind));
+ l.unshift({n,u,kind,t:Date.now()});localStorage.setItem(LS_FILES,JSON.stringify(l.slice(0,100)));
+ renderSavedFiles()}
+function renderSavedFiles(){const box=$('savedfiles');if(!box)return;box.innerHTML='';
+ const list=loadSavedFiles();
+ extra['📁 Files']=list.filter(x=>x.kind==='url'&&x.u).map(x=>({n:'📁 '+x.n,u:x.u,g:'📁 Files',l:''}));
+ if(!list.length){box.textContent='None saved yet.';return}
+ list.forEach((m,i)=>{
+  const b=document.createElement('button');b.className='btn';
+  b.textContent='▶ '+m.n+(m.kind==='local'?' (local — re-open to play)':'');
+  b.onclick=()=>{if(m.kind==='url'&&m.u)playDirectUrl(m.u,m.n);
+   else if(sessionFiles.has(m.n))playLocalFile(sessionFiles.get(m.n));
+   else{fstat('Local file saved by name only: re-open "'+m.n+'" to play it again.');$('mediafile').click()}};
+  box.appendChild(b);
+  const d=document.createElement('button');d.className='btn';d.textContent='🗑 '+m.n;
+  d.onclick=()=>{const l=loadSavedFiles();l.splice(i,1);
+   localStorage.setItem(LS_FILES,JSON.stringify(l));renderSavedFiles()};
+  box.appendChild(d)})}
+$('filebtn').onclick=()=>{const p=$('filepanel');p.hidden=!p.hidden;
+ if(!p.hidden){p.scrollIntoView({behavior:'smooth'});$('fileurl').focus()}};
+$('fileurlgo').onclick=()=>playDirectUrl($('fileurl').value,$('filename').value);
+$('fileurl').onkeydown=e=>{if(e.key==='Enter')$('fileurlgo').click()};
+$('fileurlsave').onclick=()=>{const u=$('fileurl').value.trim();
+ if(!/^https?:\/\//i.test(u)){fstat('Paste a direct http(s) file URL first.');return}
+ const n=($('filename').value||'').trim()||decodeURIComponent(u.split(/[?#]/)[0].split('/').pop()||'Media file');
+ saveFileEntry(n,u,'url');fstat('Saved URL in this browser: '+n)};
+$('mediafile').onchange=e=>{const files=[...e.target.files];if(!files.length)return;
+ files.forEach(f=>{sessionFiles.set(f.name,f);saveFileEntry(f.name,'','local')});
+ playLocalFile(files[0]);
+ if(files.length>1)fstat(files.length+' files added to saved names — playing '+files[0].name+'. Tap a saved name to play another.')};
+$('filestop').onclick=()=>{stopFlv();v.pause();v.removeAttribute('src');v.load();clearObjectUrl();fstat('File stopped.')};
+['dragover','dragleave','drop'].forEach(ev=>$('filepanel').addEventListener(ev,e=>{
+ e.preventDefault();$('filepanel').classList.toggle('dragover',ev==='dragover');
+ if(ev==='drop'){const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)handleDroppedFile(f)}}));
+renderSavedFiles();
 
 buildChips();render();
 (function(){const m=location.hash.match(/ch=(\d+)/);if(m&&CH[+m[1]])play(CH[+m[1]]);
