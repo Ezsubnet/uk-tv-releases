@@ -100,12 +100,25 @@ nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
 @media(min-width:1100px){.chips{grid-template-columns:repeat(6,minmax(0,1fr))!important}.searchbar{grid-template-columns:repeat(5,minmax(0,1fr))!important}nav.tabs{display:grid!important;grid-template-columns:1fr!important}}
 @media(max-width:1099px){nav.tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}}
 @media(max-width:360px){.chips{gap:6px!important}.chip{font-size:13px;padding:8px 4px}}
+
+/* Torrent panel */
+.torrent{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03)}
+.torrent h2{margin:0 0 6px;font-size:20px}.torrent p{margin:6px 0;color:var(--mut,#9fb0c9);font-size:14px;line-height:1.45}
+.torrent .row{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0}
+.torrent input[type=text]{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#0b0f1a;color:inherit;padding:0 14px;width:100%;box-sizing:border-box}
+.torrent .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.torrent progress{width:100%;height:18px}
+.torrent .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.torrent .stat{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.torrent .stat b{display:block;font-size:18px}.torrent select{width:100%;min-height:48px;border-radius:12px}
+.torrent.dragover{outline:3px dashed #f5c518;outline-offset:-6px}
+@media(max-width:640px){.torrent .row{grid-template-columns:1fr}}
 </style></head><body>
 <a class="skip" href="#browse">Skip to channels</a>
 <header class="site"><div class="wrap">
 <div class="topbar"><div class="logo" aria-label="UK TV home">UK <span>TV</span></div><div class="tag">Live TV · 24/7 · Radio · Catch-up</div><div class="clock" id="clock" aria-live="off"></div></div>
 <nav class="tabs" aria-label="Main sections">
-<button data-cat="All">📺 Live TV</button><button data-cat="🕐 24/7">🕐 24/7</button><button data-cat="📻 Radio">📻 Radio</button><button data-cat="🇨🇦 Canada">🇨🇦 Canada</button><button data-cat="🇺🇸 USA">🇺🇸 USA</button><button data-cat="🇦🇺 Australia">🇦🇺 Australia</button><button data-cat="🇮🇪 Ireland">🇮🇪 Ireland</button><button data-cat="↩ Catch-up">↩ Catch-up</button><button data-cat="Favourites">★ Favourites</button><button data-cat="Recent">Recent</button>
+<button data-cat="All">📺 Live TV</button><button data-cat="🕐 24/7">🕐 24/7</button><button data-cat="📻 Radio">📻 Radio</button><button data-cat="🇨🇦 Canada">🇨🇦 Canada</button><button data-cat="🇺🇸 USA">🇺🇸 USA</button><button data-cat="🇦🇺 Australia">🇦🇺 Australia</button><button data-cat="🇮🇪 Ireland">🇮🇪 Ireland</button><button data-cat="↩ Catch-up">↩ Catch-up</button><button data-cat="Favourites">★ Favourites</button><button data-cat="Recent">Recent</button><button data-cat="🧲 Torrent">🧲 Torrent</button>
 </nav></div></header>
 <main class="wrap">
 <div class="searchbar" role="search">
@@ -116,10 +129,34 @@ nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
 <button class="btn" id="pip" aria-label="Pop out player">⧉ Pop-out</button><button class="btn" id="full" aria-label="Fullscreen player">⛶ Full</button>
 <button class="btn" id="multi" aria-label="Multi-screen">▦ Multi</button>
 <label class="skip" for="sleep">Sleep timer</label><select id="sleep" aria-label="Sleep timer"><option value="0">Sleep: Off</option><option value="15">15m</option><option value="30">30m</option><option value="60">1h</option><option value="120">2h</option></select>
-<button class="btn" id="addpl">+ Playlist</button><button class="btn" id="share">Share</button><button class="btn" id="feedback">💬 Feedback</button>
+<button class="btn" id="addpl">+ Playlist</button><button class="btn" id="share">Share</button><button class="btn" id="feedback">💬 Feedback</button><button class="btn" id="torrentbtn">🧲 Torrent</button>
 </div>
 <section class="hero" aria-label="Player"><div class="playerbox" id="players"><video id="v" controls playsinline aria-label="TV player"></video><iframe id="yt" title="YouTube live player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <div class="now" id="now" aria-live="polite">Pick a channel</div><div class="epg" id="epg"></div><div class="status" id="status" role="status" aria-live="polite">Loading channels…</div></section>
+<section class="torrent" id="torrentpanel" aria-label="Torrent streaming" hidden>
+<h2>🧲 Torrent streaming</h2>
+<p>Paste your own magnet link or drop a <b>.torrent</b> file. Streaming runs in your browser (WebTorrent/WebRTC) — only WebRTC peers + web seeds can connect, MP4/WebM play best, MKV/AVI may not play. While it plays you also seed to other peers. Use only content you have rights to / public-domain.</p>
+<div class="row"><input id="magnet" type="text" placeholder="magnet:?xt=urn:btih:…  or info-hash" autocomplete="off" aria-label="Magnet link">
+<button class="btn" id="magnetgo">▶ Stream</button></div>
+<div class="btns">
+<label class="btn" for="torrentfile" style="display:flex;align-items:center;justify-content:center;cursor:pointer">📂 Open .torrent file</label>
+<input id="torrentfile" type="file" accept=".torrent,application/x-bittorrent" hidden>
+<button class="btn" id="exsintel">▶ Sintel (CC film)</button>
+<button class="btn" id="exbbb">▶ Big Buck Bunny (CC film)</button>
+<button class="btn" id="torrentstop">⏹ Stop torrent</button>
+</div>
+<div id="torrentfiles"></div>
+<progress id="torrentprog" value="0" max="1" aria-label="Torrent progress"></progress>
+<div class="stats">
+<div class="stat"><b id="tpeers">0</b>Peers</div>
+<div class="stat"><b id="tpct">0%</b>Downloaded</div>
+<div class="stat"><b id="tdown">0 KB/s</b>Download</div>
+<div class="stat"><b id="tup">0 KB/s</b>Upload</div>
+<div class="stat"><b id="teta">—</b>ETA</div>
+<div class="stat"><b id="tsize">0 MB</b>Size</div>
+</div>
+<div class="status" id="torrentstatus" role="status" aria-live="polite">No torrent loaded. Examples are Creative Commons films from WebTorrent's free-torrents list.</div>
+</section>
 <section class="browse" id="browse" aria-label="Channels">
 <div class="sechead"><h1 id="sechead">Live TV</h1><span class="count" id="count"></span></div>
 <div class="chips" id="chips" role="group" aria-label="Categories"></div>
@@ -200,11 +237,11 @@ function filtered(){const s=q.value.trim().toLowerCase();let base;
  else if(cat==='Favourites')base=allCh().filter(c=>favs.has(c.u));
  else base=pool().filter(c=>cat==='All'||extra[cat]||c.g===cat);
  return base.filter(c=>(!$('deadhide').checked||!dead.has(c.u)||c.u===current)&&(!s||c.n.toLowerCase().includes(s)||(c.g||'').toLowerCase().includes(s)))}
-const mainCats=['All','🕐 24/7','📻 Radio','🇨🇦 Canada','🇺🇸 USA','🇦🇺 Australia','🇮🇪 Ireland','↩ Catch-up','📂 My Playlist','Favourites','Recent'];
+const mainCats=['All','🕐 24/7','📻 Radio','🇨🇦 Canada','🇺🇸 USA','🇦🇺 Australia','🇮🇪 Ireland','↩ Catch-up','📂 My Playlist','🧲 Torrent','Favourites','Recent'];
 function buildChips(){document.querySelectorAll('nav.tabs button').forEach(b=>{b.setAttribute('aria-current',b.dataset.cat===cat?'page':'false');b.onclick=()=>selectCat(b.dataset.cat)});chips.innerHTML='';const groups=[...new Set(CH.map(c=>c.g))].sort();
  [...mainCats,...groups].forEach(c=>{const b=document.createElement('button');b.className='chip'+(c===cat?' on':'');b.textContent=c;
  b.onclick=()=>selectCat(c);chips.appendChild(b)})}
-async function selectCat(c){cat=c;shown=120;buildChips();
+async function selectCat(c){cat=c;shown=120;buildChips();$('torrentpanel').hidden=(c!=='🧲 Torrent');
  const cc={'🇨🇦 Canada':'ca','🇺🇸 USA':'us','🇦🇺 Australia':'au','🇮🇪 Ireland':'ie'}[c];
  if(cc&&!extra[c]){status.textContent='Loading '+c+'…';try{extra[c]=await loadM3U('https://iptv-org.github.io/iptv/countries/'+cc+'.m3u',c)}catch(e){extra[c]=[];status.textContent='Country load failed (network/CORS)'}}
  if(c==='📻 Radio'&&extra[c].length<=RUST.length){loadRadioBrowser()}
@@ -243,11 +280,16 @@ function attach(video,c,onfail){let h=null;
   h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)onfail()});}
  else{video.onerror=onfail;video.src=c.u;video.play().then(()=>{if(video===v)status.textContent='Playing'}).catch(onfail)}
  return h}
-function play(c,auto){if(!auto){skipTried=new Set();skipCount=0}skipTried.add(c.u);current=c.u;currentObj=c;remember(c);
+function play(c,auto){if(c.torrent){startTorrent(c.u,c.n);return}
+ if(typeof stopTorrent==='function'&&wtTorrent)stopTorrent(true);
+ if(!auto){skipTried=new Set();skipCount=0}skipTried.add(c.u);current=c.u;currentObj=c;remember(c);
  const idx=CH.indexOf(c);try{history.replaceState(null,'',idx>=0?'#ch='+idx:'#u='+encodeURIComponent(c.u))}catch(e){}
  now.textContent=c.n;status.textContent='Loading…';epg.textContent='';render();loadEPG(c);
  if(!auto)window.scrollTo({top:0,behavior:'smooth'});
  if(hls){hls.destroy();hls=null}quality.innerHTML='<option value="-1">Quality: Auto</option>';
+ if(c.yt){v.pause();v.removeAttribute('src');v.style.display='none';
+  const yt=$('yt');yt.style.display='block';yt.src=c.u;status.textContent='Playing (YouTube Live)';return}
+ $('yt').style.display='none';$('yt').src='';v.style.display='block';
  hls=attach(v,c,()=>handleFail(c))}
 let epgCache=null;
 async function loadEPG(c){try{if(!epgCache){const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
@@ -298,6 +340,95 @@ function drawClock(){$('clock').textContent=($('clock').dataset.t||'')+($('clock
 tick();setInterval(tick,30000);
 (async()=>{try{const g=async(lat,lon)=>{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m');const j=await r.json();return Math.round(j.current.temperature_2m)+'°C'};
  $('clock').dataset.w='Yorkton '+await g(51.21,-102.46)+' · Grantham '+await g(52.91,-0.64);drawClock()}catch(e){}})();
+
+// ===== Torrent streaming (WebTorrent, lazy-loaded) =====
+const TRACKERS=['wss://tracker.openwebtorrent.com','wss://tracker.btorrent.xyz','wss://tracker.fastcast.nz','wss://tracker.webtorrent.dev'];
+const EXAMPLES={
+ sintel:{n:'🧲 Sintel (CC film)',u:'magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel&tr=wss%3A%2F%2Ftracker.openwebtorrent.com&tr=wss%3A%2F%2Ftracker.btorrent.xyz&tr=wss%3A%2F%2Ftracker.fastcast.nz&ws=https%3A%2F%2Fwebtorrent.io%2Ftorrents%2F&xs=https%3A%2F%2Fwebtorrent.io%2Ftorrents%2Fsintel.torrent',g:'🧲 Torrent · Creative Commons',l:'',torrent:1},
+ bbb:{n:'🧲 Big Buck Bunny (CC film)',u:'magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny&tr=wss%3A%2F%2Ftracker.openwebtorrent.com&tr=wss%3A%2F%2Ftracker.btorrent.xyz&tr=wss%3A%2F%2Ftracker.fastcast.nz&ws=https%3A%2F%2Fwebtorrent.io%2Ftorrents%2F&xs=https%3A%2F%2Fwebtorrent.io%2Ftorrents%2Fbig-buck-bunny.torrent',g:'🧲 Torrent · Creative Commons',l:'',torrent:1}
+};
+extra['🧲 Torrent']=[EXAMPLES.sintel,EXAMPLES.bbb];
+let wtClient=null,wtTorrent=null,wtTimer=null,wtLoading=null;
+const tstat=t=>{$('torrentstatus').textContent=t;status.textContent=t};
+function fmtB(b){if(!isFinite(b))return'—';const u=['B','KB','MB','GB'];let i=0;while(b>=1024&&i<3){b/=1024;i++}return b.toFixed(b>=100?0:1)+' '+u[i]}
+function fmtETA(ms){if(!isFinite(ms)||ms<=0)return'—';const s=Math.round(ms/1000);if(s<60)return s+'s';if(s<3600)return Math.floor(s/60)+'m '+(s%60)+'s';return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'}
+function loadWebTorrent(){if(window.WebTorrent)return Promise.resolve();
+ if(wtLoading)return wtLoading;
+ wtLoading=new Promise((res,rej)=>{const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/webtorrent@1.9.7/webtorrent.min.js';
+  sc.onload=()=>window.WebTorrent?res():rej(new Error('WebTorrent failed to load'));
+  sc.onerror=()=>rej(new Error('WebTorrent CDN blocked/unreachable'));document.head.appendChild(sc)});
+ return wtLoading}
+function stopTorrent(quiet){clearInterval(wtTimer);wtTimer=null;
+ if(wtTorrent){try{wtTorrent.destroy()}catch(e){}wtTorrent=null}
+ if(wtClient){try{wtClient.destroy()}catch(e){}wtClient=null}
+ $('torrentprog').value=0;$('tpeers').textContent='0';$('tpct').textContent='0%';
+ $('tdown').textContent='0 KB/s';$('tup').textContent='0 KB/s';$('teta').textContent='—';
+ if(!quiet)tstat('Torrent stopped.')}
+function torrentStats(){if(!wtTorrent)return;const t=wtTorrent;
+ $('torrentprog').value=t.progress||0;$('tpeers').textContent=t.numPeers||0;
+ $('tpct').textContent=Math.round((t.progress||0)*100)+'%';
+ $('tdown').textContent=fmtB(t.downloadSpeed||0)+'/s';$('tup').textContent=fmtB(t.uploadSpeed||0)+'/s';
+ $('teta').textContent=t.done?'Done':fmtETA(t.timeRemaining);$('tsize').textContent=fmtB(t.length||0);
+ if(!t.done&&t.numPeers===0)tstat('Searching for WebRTC peers / web seeds… (normal torrents with only TCP/UDP peers cannot connect in a browser)')}
+function playTorrentFile(file){if(!file)return;
+ $('yt').style.display='none';$('yt').src='';v.style.display='block';
+ if(hls){hls.destroy();hls=null}
+ now.textContent='🧲 '+file.name;tstat('Streaming '+file.name+' — buffering from peers…');
+ try{if(file.renderTo)file.renderTo(v,{autoplay:true,controls:true});
+     else if(file.streamTo)file.streamTo(v);
+     else file.getBlobURL((e,url)=>{if(e){tstat('Torrent file error: '+e.message);return}v.src=url;v.play().catch(()=>{})});
+ }catch(e){tstat('Could not stream that file in browser: '+e.message+' (try MP4/WebM)')}
+ v.play().catch(()=>{})}
+async function startTorrent(id,label){$('torrentpanel').hidden=false;
+ stopTorrent(true);current=null;currentObj={n:label||'Torrent',u:typeof id==='string'?id:'',torrent:1};
+ now.textContent='🧲 '+(label||'Torrent');window.scrollTo({top:0,behavior:'smooth'});
+ tstat('Loading WebTorrent…');
+ try{await loadWebTorrent()}catch(e){tstat(e.message);return}
+ wtClient=new WebTorrent();wtClient.on('error',e=>tstat('Torrent error: '+(e.message||e)));
+ tstat('Connecting to trackers / peers…');
+ let opts={announce:TRACKERS};
+ wtTorrent=wtClient.add(id,opts,t=>{
+  tstat('Found: '+t.name+' ('+fmtB(t.length)+') — picking video file…');
+  const playable=t.files.filter(f=>/\.(mp4|webm|m4v|mov|ogv|mp3|m4a|ogg)$/i.test(f.name))
+    .sort((a,b)=>b.length-a.length);
+  const box=$('torrentfiles');box.innerHTML='';
+  if(t.files.length>1){const sel=document.createElement('select');sel.setAttribute('aria-label','Torrent file');
+   t.files.forEach((f,i)=>{const o=document.createElement('option');o.value=i;
+    o.textContent=f.name+' ('+fmtB(f.length)+')';sel.appendChild(o)});
+   sel.value=playable.length?t.files.indexOf(playable[0]):0;
+   sel.onchange=()=>playTorrentFile(t.files[+sel.value]);box.appendChild(sel)}
+  if(playable.length)playTorrentFile(playable[0]);
+  else tstat('No browser-playable video/audio file in this torrent (MKV/AVI usually will not play). Files: '+t.files.map(f=>f.name).join(', '));
+  t.on('done',()=>{torrentStats();tstat('Download complete — now seeding while this page stays open. Tap Stop to end.')});
+ });
+ wtTorrent.on('error',e=>tstat('Torrent error: '+(e.message||e)));
+ wtTorrent.on('noPeers',()=>tstat('No WebRTC peers found yet — still searching. A web-seeded or WebTorrent-seeded torrent is needed in browser.'));
+ clearInterval(wtTimer);wtTimer=setInterval(torrentStats,500);torrentStats()}
+function magnetFromInput(raw){let x=(raw||'').trim();if(!x)return null;
+ if(/^magnet:\?/i.test(x))return x;
+ if(/^[a-f0-9]{40}$/i.test(x)||/^[a-z2-7]{32}$/i.test(x))
+  return 'magnet:?xt=urn:btih:'+x+'&tr='+TRACKERS.map(encodeURIComponent).join('&tr=');
+ return null}
+$('torrentbtn').onclick=()=>{const p=$('torrentpanel');p.hidden=!p.hidden;
+ if(!p.hidden){p.scrollIntoView({behavior:'smooth'});$('magnet').focus()}};
+$('magnetgo').onclick=()=>{const m=magnetFromInput($('magnet').value);
+ if(!m){tstat('Paste a valid magnet link or 40-character info-hash first.');return}
+ startTorrent(m,'Magnet stream')};
+$('magnet').onkeydown=e=>{if(e.key==='Enter')$('magnetgo').click()};
+$('torrentfile').onchange=e=>{const f=e.target.files[0];if(f)startTorrent(f,f.name)};
+$('exsintel').onclick=()=>startTorrent(EXAMPLES.sintel.u,EXAMPLES.sintel.n);
+$('exbbb').onclick=()=>startTorrent(EXAMPLES.bbb.u,EXAMPLES.bbb.n);
+$('torrentstop').onclick=()=>{stopTorrent();v.pause()};
+['dragover','dragleave','drop'].forEach(ev=>$('torrentpanel').addEventListener(ev,e=>{
+ e.preventDefault();$('torrentpanel').classList.toggle('dragover',ev==='dragover');
+ if(ev==='drop'){const f=e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f)startTorrent(f,f.name)}}));
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();
+ const f=e.dataTransfer.files&&e.dataTransfer.files[0];
+ if(f&&/\.torrent$/i.test(f.name))startTorrent(f,f.name)});
+
 buildChips();render();
 (function(){const m=location.hash.match(/ch=(\d+)/);if(m&&CH[+m[1]])play(CH[+m[1]]);
  const u=location.hash.match(/u=([^&]+)/);if(u){const url=decodeURIComponent(u[1]);const c=allCh().find(x=>x.u===url);if(c)play(c)}})();
