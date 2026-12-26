@@ -17,7 +17,7 @@ header.site{position:sticky;top:0;z-index:20;background:rgba(11,15,26,.97);backd
 .topbar{display:flex;gap:14px;align-items:center;padding:12px 0 8px;flex-wrap:wrap}
 .logo{font-size:28px;font-weight:900;letter-spacing:.5px;white-space:nowrap}.logo span{color:var(--gold)}
 .tag{color:var(--muted);font-size:13px}.clock{margin-left:auto;color:var(--muted);font-size:13px;text-align:right}
-nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs{display:flex;gap:8px;overflow:visible;padding:6px 0 12px;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{white-space:nowrap;min-height:48px;padding:10px 16px;border-radius:999px;background:var(--panel2);color:#dbe4f5;border:1px solid var(--line);cursor:pointer;font-size:15px}
 nav.tabs button[aria-current="page"]{background:var(--gold);color:#111;font-weight:800}
 .searchbar{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 4px}
@@ -31,7 +31,7 @@ video{width:100%;aspect-ratio:16/9;background:#000;display:block;max-height:62vh
 .multi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.multi video{border-radius:10px}
 .now{padding:14px 2px 2px;font-size:clamp(19px,3vw,26px);font-weight:800}.epg{color:var(--gold);min-height:22px}.status{color:var(--muted);min-height:24px}
 section.browse{padding-top:10px}.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}h1{font-size:22px;margin:14px 0 2px}.count{color:var(--muted)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips{display:flex;gap:8px;overflow:visible;padding:12px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;min-height:48px;padding:10px 16px;border-radius:999px;background:var(--panel2);color:#dbe4f5;border:1px solid var(--line);cursor:pointer;font-size:15px}
 .chip.on{background:var(--gold);color:#111;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:8px 0 22px}
@@ -49,6 +49,39 @@ footer{position:fixed;left:0;right:0;bottom:0;background:rgba(11,15,26,.98);text
 @media(max-width:640px){.wrap{padding:0 12px}.clock{margin-left:0;text-align:left;width:100%}.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}.tag{display:none}input[type=search]{flex-basis:100%}}
 @media(min-width:1800px){body{font-size:19px}.wrap{max-width:1700px}.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* No sideways scrolling layout */
+html,body{overflow-x:hidden;max-width:100%}
+*{min-width:0}
+nav.tabs,.chips{overflow:visible!important;scrollbar-width:auto}
+nav.tabs button,.chip{white-space:normal;overflow-wrap:anywhere}
+.searchbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:rgba(20,27,46,.72);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.searchbar input[type=search]{grid-column:1/-1;width:100%}
+.searchbar .btn,.searchbar select,.searchbar .toggle{width:100%;justify-content:center;text-align:center;white-space:normal}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+.chip{width:100%;border-radius:12px}
+.tile .n,.tile .g{overflow-wrap:anywhere}
+@media(min-width:1100px){
+ header.site{position:fixed;inset:0 auto 0 0;width:248px;border-right:1px solid var(--line);border-bottom:none;overflow-y:auto}
+ header.site .wrap{padding:18px 14px}
+ .topbar{flex-direction:column;align-items:flex-start}
+ .clock{margin-left:0;text-align:left}
+ nav.tabs{display:grid;grid-template-columns:1fr;gap:8px;padding:14px 0}
+ nav.tabs button{width:100%;text-align:left;border-radius:12px}
+ main.wrap{margin-left:248px;max-width:none;padding:0 22px}
+ footer{left:248px}
+ .hero{top:12px}
+}
+@media(max-width:1099px){
+ body{padding-bottom:205px}
+ header.site{position:static}
+ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(11,15,26,.98);border-top:1px solid var(--line)}
+ nav.tabs button{min-height:54px;padding:7px 4px;border-radius:12px;font-size:12px;line-height:1.15}
+ footer{bottom:126px}
+ .searchbar{grid-template-columns:repeat(2,1fr)}
+ .chips{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+}
+@media(max-width:420px){.searchbar{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <a class="skip" href="#browse">Skip to channels</a>
 <header class="site"><div class="wrap">
