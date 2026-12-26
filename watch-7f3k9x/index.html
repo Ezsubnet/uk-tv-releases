@@ -138,6 +138,11 @@ nav.tabs button{height:100%;white-space:normal!important;overflow-wrap:anywhere}
 <p>Paste your own magnet link or drop a <b>.torrent</b> file. Streaming runs in your browser (WebTorrent/WebRTC) — only WebRTC peers + web seeds can connect, MP4/WebM play best, MKV/AVI may not play. While it plays you also seed to other peers. Use only content you have rights to / public-domain.</p>
 <div class="row"><input id="magnet" type="text" placeholder="magnet:?xt=urn:btih:…  or info-hash" autocomplete="off" aria-label="Magnet link">
 <button class="btn" id="magnetgo">▶ Stream</button></div>
+<div class="row"><input id="magnetname" type="text" placeholder="Name for saved magnet (optional)" aria-label="Saved magnet name"><button class="btn" id="magnetsave">💾 Save mine</button></div>
+<div class="btns"><button class="btn" id="magnetsubmit">🌍 Submit for everyone (owner approval)</button></div>
+<p><b>Legal only:</b> submit only public-domain / Creative Commons / your own content. Saved magnets stay in this browser. Shared list appears for everyone only after owner approves and adds it to <b>magnets.json</b> — a static site cannot auto-save for all viewers.</p>
+<h3>💾 My saved magnets</h3><div id="savedmagnets" class="btns"></div>
+<h3>🌍 Shared magnets (approved)</h3><div id="sharedmagnets" class="btns">Loading shared list…</div>
 <div class="btns">
 <label class="btn" for="torrentfile" style="display:flex;align-items:center;justify-content:center;cursor:pointer">📂 Open .torrent file</label>
 <input id="torrentfile" type="file" accept=".torrent,application/x-bittorrent" hidden>
@@ -412,9 +417,34 @@ function magnetFromInput(raw){let x=(raw||'').trim();if(!x)return null;
  return null}
 $('torrentbtn').onclick=()=>{const p=$('torrentpanel');p.hidden=!p.hidden;
  if(!p.hidden){p.scrollIntoView({behavior:'smooth'});$('magnet').focus()}};
+
+// Saved + shared magnets
+const LS_MAG='uktv_magnets';
+const loadSaved=()=>{try{return JSON.parse(localStorage.getItem(LS_MAG)||'[]')}catch(e){return[]}};
+function renderSaved(){const box=$('savedmagnets');box.innerHTML='';const list=loadSaved();
+ if(!list.length){box.textContent='None saved yet.';return}
+ list.forEach((m,i)=>{const b=document.createElement('button');b.className='btn';b.textContent='▶ '+m.n;b.onclick=()=>startTorrent(m.u,m.n);box.appendChild(b);
+  const d=document.createElement('button');d.className='btn';d.textContent='🗑 '+m.n;d.onclick=()=>{const l=loadSaved();l.splice(i,1);localStorage.setItem(LS_MAG,JSON.stringify(l));renderSaved()};box.appendChild(d)})}
+$('magnetsave').onclick=()=>{const m=magnetFromInput($('magnet').value);if(!m){tstat('Paste a valid magnet first.');return}
+ const n=($('magnetname').value||'').trim()||decodeURIComponent((m.match(/[?&]dn=([^&]+)/)||[])[1]||'Saved magnet').replace(/\+/g,' ');
+ const l=loadSaved().filter(x=>x.u!==m);l.unshift({n,u:m});localStorage.setItem(LS_MAG,JSON.stringify(l.slice(0,100)));renderSaved();tstat('Saved in this browser: '+n)};
+$('magnetsubmit').onclick=async()=>{const m=magnetFromInput($('magnet').value);if(!m){tstat('Paste a valid magnet first.');return}
+ const n=($('magnetname').value||'').trim()||'Shared magnet';
+ const title='Magnet submission: '+n, body='Legal-only magnet submission for owner approval.\n\nName: '+n+'\nMagnet: '+m+'\n\nI confirm this is public-domain / Creative Commons / my own content.';
+ const issue='https://github.com/Ezsubnet/uk-tv-releases/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+ if(navigator.share){try{await navigator.share({title,text:body,url:issue});return}catch(e){}}
+ window.open(issue,'_blank','noopener');tstat('Opened GitHub issue for owner approval. It appears for everyone only after approval into magnets.json.')};
+async function loadShared(){const box=$('sharedmagnets');
+ try{const r=await fetch('magnets.json',{cache:'no-cache'});if(!r.ok)throw 0;const list=await r.json();box.innerHTML='';
+  const arr=Array.isArray(list)?list:(list.magnets||[]);
+  if(!arr.length){box.textContent='No approved shared magnets yet.';return}
+  arr.forEach(m=>{if(!m||!/^magnet:\?/i.test(m.u||m.magnet||''))return;const b=document.createElement('button');b.className='btn';b.textContent='▶ '+(m.n||m.name||'Shared magnet');b.onclick=()=>startTorrent(m.u||m.magnet,m.n||m.name||'Shared magnet');box.appendChild(b)});
+  if(!box.children.length)box.textContent='No approved shared magnets yet.';
+ }catch(e){box.textContent='No shared list yet (magnets.json not published). Submit one for owner approval.'}}
+renderSaved();loadShared();
 $('magnetgo').onclick=()=>{const m=magnetFromInput($('magnet').value);
  if(!m){tstat('Paste a valid magnet link or 40-character info-hash first.');return}
- startTorrent(m,'Magnet stream')};
+ $('magnetsave').click();startTorrent(m,'Magnet stream')};
 $('magnet').onkeydown=e=>{if(e.key==='Enter')$('magnetgo').click()};
 $('torrentfile').onchange=e=>{const f=e.target.files[0];if(f)startTorrent(f,f.name)};
 $('exsintel').onclick=()=>startTorrent(EXAMPLES.sintel.u,EXAMPLES.sintel.n);
